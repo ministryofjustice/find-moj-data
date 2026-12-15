@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
-    "cspell": "^10.6.0",
+    "cspell": "^10.7.0",
     "jest": "^30.5.2"
   },
   "overrides": {
