@@ -1,0 +1,22 @@
+{# Main feedback to user (where hx-target points) #}
+{# Success is green and announced as an alert; "already selected" is a neutral (blue) information banner #}
+<div class="govuk-notification-banner{% if created %} govuk-notification-banner--success{% endif %}"
+     role="{% if created %}alert{% else %}region{% endif %}" aria-labelledby="basket-add-banner-title">
+  <div class="govuk-notification-banner__header">
+    <h2 class="govuk-notification-banner__title" id="basket-add-banner-title">
+      {% if created %}Success{% else %}Information{% endif %}
+    </h2>
+  </div>
+  <div class="govuk-notification-banner__content">
+    <p class="govuk-body app-overflow-wrap">
+      {% if created %}
+        Added "{{ dataset_name }}" to your selection
+      {% else %}
+        "{{ dataset_name }}" is already in your selection
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+{# Out-of-band update for basket widget (no hx-target needed) #}
+{% include "partial/basket_widget.html" with oob=True %}

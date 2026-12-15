@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings
+from django.contrib.auth import get_user_model, login
 from django.core.exceptions import BadRequest
 from django.http import Http404
 from django.shortcuts import render
@@ -8,6 +9,26 @@ from django.shortcuts import render
 from datahub_client.exceptions import ConnectivityError
 
 logger = logging.getLogger(__name__)
+
+
+class DevAutoLoginMiddleware:
+    """
+    Logs in a local user on every request. Only added to MIDDLEWARE when
+    DEBUG is on and Azure auth is disabled (see settings.py).
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        # pytest-django forces DEBUG off, so this also keeps tests anonymous
+        if settings.DEBUG and not request.user.is_authenticated:
+            user, _ = get_user_model().objects.get_or_create(
+                email=settings.DEV_USER_EMAIL,
+                defaults={"first_name": "Local", "last_name": "Developer"},
+            )
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        return self.get_response(request)
 
 
 class CustomErrorMiddleware:

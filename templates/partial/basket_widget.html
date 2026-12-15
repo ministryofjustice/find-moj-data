@@ -1,0 +1,10 @@
+{# Basket indicator in the primary navigation. The wrapper is always rendered so htmx out-of-band swaps have a target. #}
+{% firstof item_count request.session.basket_item_count as count %}
+  <div id="basket-widget" class="app-primary-navigation__basket"{% if oob %} hx-swap-oob="true"{% endif %}>
+    {% if count %}
+      {% url 'home:basket_view' as basket_url %}
+      <a id="basket-link" class="moj-primary-navigation__link" href="{{ basket_url }}"{% if request.path == basket_url %} aria-current="page"{% endif %}>
+        {{ count }} dataset{{ count|pluralize }} selected
+      </a>
+    {% endif %}
+  </div>

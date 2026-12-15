@@ -1,0 +1,18 @@
+{# HTMX button to add dataset to basket #}
+<form method="post" class="app-basket-form">
+  {% csrf_token %}
+  <input type="hidden" name="dataset_urn" value="{{ entity.urn }}">
+  <input type="hidden" name="dataset_name" value="{{ entity.name }}">
+  <input type="hidden" name="dataset_type" value="{{ entity_type }}">
+
+  <button
+    type="button"
+    class="govuk-button app-button--basket"
+    hx-post="{% url 'home:basket_add_item' %}"
+    hx-include="[name='dataset_urn'],[name='dataset_name'],[name='dataset_type'],[name='csrfmiddlewaretoken']"
+    hx-target="#basket-feedback"
+    hx-swap="innerHTML"
+  >Add to selection
+  </button>
+</form>
+<div id="basket-feedback" aria-live="polite"></div>

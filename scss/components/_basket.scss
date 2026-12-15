@@ -1,0 +1,116 @@
+@use "node_modules/govuk-frontend/dist/govuk" as *;
+
+// Basket button styling (matches image design)
+.app-button--basket {
+  background-color: govuk-colour("green");
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: govuk-colour("green", $variant: "shade-50"); // Darker green on hover
+  }
+
+  &:active,
+  &:focus {
+    outline: 3px solid #fd0;
+    outline-offset: 0;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// "Get this data" section styling
+.app-get-this-data {
+  background-color: govuk-colour("black", $variant: "tint-95"); // GOV.UK light grey
+  padding: 1.5rem;
+  margin-top: 2rem;
+  border-left: 4px solid govuk-colour("green"); // Green accent
+
+  h2 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    margin-bottom: 1rem;
+  }
+}
+
+// Basket form styling
+.app-basket-form {
+  margin: 0;
+  padding: 0;
+  display: inline;
+}
+
+
+// A submit button that looks like a link (e.g. per-row "Remove")
+.app-link-button {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: govuk-colour("blue");
+  font-family: inherit;
+  font-size: 19px;
+  line-height: 1.25;
+  text-decoration: underline;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: govuk-colour("blue", $variant: "shade-50");
+  }
+
+  &:focus {
+    outline: 3px solid transparent;
+    color: govuk-functional-colour("focus-text");
+    background-color: govuk-functional-colour("focus");
+    box-shadow:
+      0 -2px govuk-functional-colour("focus"),
+      0 4px govuk-functional-colour("focus-text");
+    text-decoration: none;
+  }
+}
+
+// Placeholder shown in the Project column before a project is chosen
+.app-basket-no-project {
+  color: govuk-functional-colour("secondary-text");
+}
+
+// Long unbroken names (e.g. snake_case table names) must wrap rather than overflow their container
+.app-overflow-wrap {
+  overflow-wrap: anywhere;
+}
+
+// Basket feedback section
+#basket-feedback {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+// Basket indicator in the MOJ primary navigation. The container uses a
+// text-align: justify trick, so a second inline-block sibling of
+// .moj-primary-navigation__nav is pushed to the far right (this is how
+// .moj-primary-navigation__search is positioned).
+.app-primary-navigation__basket {
+  @include govuk-font($size: 19); // container is font-size: 0
+
+  @include govuk-media-query($from: desktop) {
+    display: inline-block;
+    vertical-align: middle;
+  }
+}

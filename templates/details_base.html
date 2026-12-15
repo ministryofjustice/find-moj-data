@@ -92,7 +92,9 @@
     <div class="govuk-grid-column-one-third">
       {% with entity_friendly_name=entity.custom_properties.readable_name|default:entity.display_name %}
         {% include "partial/contact_info.html" with entity_name=entity_friendly_name governance=entity.governance further_information=entity.custom_properties.further_information platform=entity.platform parent_entity=parent_entity parent_entity_friendly_name=parent_entity_friendly_name parent_type=parent_type entity_type=entity_type %}
-      {% endwith %}    </div>
+      {% endwith %}
+      {% include "partial/get_this_data_section.html" with entity=entity entity_type=entity_type %}
+    </div>
   </div>
 
   {% block extra_details %}

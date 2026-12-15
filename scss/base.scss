@@ -16,6 +16,7 @@
 @use "./components/feedback";
 @use "./components/contact";
 @use "./components/access_panel";
+@use "./components/basket";
 
 p {
   @extend .govuk-body;

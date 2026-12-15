@@ -1,0 +1,177 @@
+{% if errors %}
+  <div class="govuk-error-summary" data-module="govuk-error-summary">
+    <div role="alert">
+      <h2 class="govuk-error-summary__title">There is a problem</h2>
+      <div class="govuk-error-summary__body">
+        <ul class="govuk-list govuk-error-summary__list">
+          {% for error in errors %}
+            <li class="app-overflow-wrap"><a href="{{ error.href }}">{{ error.message }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% if items %}
+  <p class="govuk-body">
+    You have selected <strong>{{ items|length }}</strong> dataset{{ items|length|pluralize }}.
+  </p>
+
+  {# Remove buttons below belong to this form (via the form attribute) so they are never the form's default submit button #}
+  <form id="remove-form" method="post">{% csrf_token %}</form>
+
+  <form method="post" action="{% url 'home:basket_assign_project' %}" novalidate>
+    {% csrf_token %}
+
+    <div id="select-error" class="govuk-form-group">
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-visually-hidden">Selected datasets</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">
+              <span class="govuk-visually-hidden">Select</span>
+            </th>
+            <th scope="col" class="govuk-table__header">Dataset name</th>
+            <th scope="col" class="govuk-table__header">Type</th>
+            <th scope="col" class="govuk-table__header">Added</th>
+            <th scope="col" class="govuk-table__header">Project</th>
+            <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Remove</span></th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for item in items %}
+            <tr class="govuk-table__row" id="item-{{ item.id }}">
+              <td class="govuk-table__cell">
+                <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+                  <div class="govuk-checkboxes__item">
+                    <input class="govuk-checkboxes__input" id="select-{{ item.id }}" name="selected" type="checkbox"
+                           value="{{ item.id }}"{% if item.id in selected_ids %} checked{% endif %}>
+                    <label class="govuk-label govuk-checkboxes__label" for="select-{{ item.id }}">
+                      <span class="govuk-visually-hidden">Select {{ item.dataset_name }}</span>
+                    </label>
+                  </div>
+                </div>
+              </td>
+              <td class="govuk-table__cell app-overflow-wrap">{{ item.dataset_name }}</td>
+              <td class="govuk-table__cell">{{ item.dataset_type|title }}</td>
+              <td class="govuk-table__cell">{{ item.added_at|date:"j F Y" }}</td>
+              <td class="govuk-table__cell app-overflow-wrap">
+                {% if item.project_name %}
+                  {{ item.project_name }}
+                {% else %}
+                  <em class="app-basket-no-project">No project selected</em>
+                {% endif %}
+              </td>
+              <td class="govuk-table__cell govuk-table__cell--numeric">
+                <button
+                  type="submit"
+                  form="remove-form"
+                  formaction="{% url 'home:basket_remove_item' item.id %}"
+                  class="app-link-button"
+                  hx-post="{% url 'home:basket_remove_item' item.id %}"
+                  hx-target="#basket-content"
+                  hx-swap="innerHTML"
+                  hx-confirm="Are you sure you want to remove this dataset from your selection?"
+                >
+                  Remove<span class="govuk-visually-hidden"> {{ item.dataset_name }}</span>
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div id="project-choice" class="govuk-form-group{% if form.errors %} govuk-form-group--error{% endif %}">
+      <fieldset class="govuk-fieldset" aria-describedby="project-choice-hint">
+        <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+          <h2 class="govuk-fieldset__heading">Add the selected datasets to a project</h2>
+        </legend>
+        <div id="project-choice-hint" class="govuk-hint">
+          Tick the datasets above, then choose a project. The project is created when you process your selection.
+        </div>
+        {% for error in form.project_choice.errors %}
+          <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>
+        {% endfor %}
+
+        <div class="govuk-radios" data-module="govuk-radios">
+          <div class="govuk-radios__item">
+            <input class="govuk-radios__input" id="project_choice-existing" name="project_choice" type="radio"
+                   value="existing" data-aria-controls="conditional-existing"
+                   {% if form.project_choice.value == "existing" %}checked{% endif %}>
+            <label class="govuk-label govuk-radios__label" for="project_choice-existing">
+              Add to an existing project
+            </label>
+          </div>
+          <div class="govuk-radios__conditional" id="conditional-existing">
+            <div class="govuk-form-group{% if form.existing_project.errors %} govuk-form-group--error{% endif %}">
+              <label class="govuk-label" for="existing_project">Project</label>
+              {% for error in form.existing_project.errors %}
+                <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>
+              {% endfor %}
+              <select class="govuk-select{% if form.existing_project.errors %} govuk-select--error{% endif %}"
+                      id="existing_project" name="existing_project">
+                <option value="">Select a project</option>
+                {% for project in existing_projects %}
+                  <option value="{{ project }}"{% if form.existing_project.value == project %} selected{% endif %}>{{ project }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="govuk-radios__item">
+            <input class="govuk-radios__input" id="project_choice-new" name="project_choice" type="radio"
+                   value="new" data-aria-controls="conditional-new"
+                   {% if form.project_choice.value == "new" %}checked{% endif %}>
+            <label class="govuk-label govuk-radios__label" for="project_choice-new">
+              Create a new project
+            </label>
+          </div>
+          <div class="govuk-radios__conditional" id="conditional-new">
+            <div class="govuk-form-group{% if form.new_project_name.errors %} govuk-form-group--error{% endif %}">
+              <label class="govuk-label" for="new_project_name">Project name</label>
+              {% for error in form.new_project_name.errors %}
+                <p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>
+              {% endfor %}
+              <input class="govuk-input govuk-!-width-two-thirds{% if form.new_project_name.errors %} govuk-input--error{% endif %}"
+                     id="new_project_name" name="new_project_name" type="text" maxlength="250"
+                     value="{{ form.new_project_name.value|default_if_none:'' }}">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="govuk-button-group">
+      {# First submit button in the form, so it is the default when pressing Enter in a field #}
+      <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+        Add selected to project
+      </button>
+    </div>
+
+    <div class="govuk-button-group govuk-!-margin-top-8">
+      <button type="submit" class="govuk-button" data-module="govuk-button"
+              formaction="{% url 'home:basket_process' %}">
+        Process selection
+      </button>
+      <a href="{% url 'home:home' %}" class="govuk-link">Continue browsing</a>
+    </div>
+  </form>
+{% else %}
+  <div class="govuk-notification-banner govuk-notification-banner--information">
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-body">
+        You haven't selected any datasets yet.
+      </p>
+      <p class="govuk-body">
+        <a href="{% url 'home:search' %}" class="govuk-link">Search for datasets</a> to get started.
+      </p>
+    </div>
+  </div>
+{% endif %}
+
+{% if oob %}
+  {# Only on htmx responses: the full page already renders the nav widget #}
+  {% include "partial/basket_widget.html" with oob=True item_count=items|length %}
+{% endif %}
