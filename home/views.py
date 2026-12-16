@@ -26,9 +26,9 @@ from datahub_client.entities import (
 )
 from datahub_client.exceptions import EntityDoesNotExist
 from datahub_client.search.search_types import SubjectAreaOption
-from home.forms.basket import ProjectAssignmentForm, get_existing_projects
 from home.forms.search import SearchForm
-from home.models import Basket, BasketItem
+from home.forms.selection import ProjectAssignmentForm, get_existing_projects
+from home.models import Selection, SelectionItem
 from home.service.details import (
     ChartDetailsService,
     DashboardDetailsService,
@@ -170,20 +170,20 @@ def accessibility_statement_view(request):
     return render(request, "accessibility_statement.html", context)
 
 
-def basket_login_required(view_func):
+def selection_login_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
-            return HttpResponseBadRequest("You must be logged in to use the basket")
+            return HttpResponseBadRequest("You must be logged in to use the selection")
         return view_func(request, *args, **kwargs)
 
     return wrapper
 
 
 @require_http_methods(["POST"])
-@basket_login_required
-def basket_add_item(request):
-    """HTMX endpoint to add a dataset to the user's basket."""
+@selection_login_required
+def selection_add_item(request):
+    """HTMX endpoint to add a dataset to the user's selection."""
 
     dataset_urn = request.POST.get("dataset_urn")
     dataset_name = request.POST.get("dataset_name")
@@ -192,20 +192,20 @@ def basket_add_item(request):
     if not dataset_urn or not dataset_name:
         return HttpResponseBadRequest("Missing dataset_urn or dataset_name")
 
-    basket, _ = Basket.objects.get_or_create(user=request.user)
-    _, created = BasketItem.objects.get_or_create(
-        basket=basket,
+    selection, _ = Selection.objects.get_or_create(user=request.user)
+    _, created = SelectionItem.objects.get_or_create(
+        selection=selection,
         dataset_urn=dataset_urn,
         defaults={"dataset_name": dataset_name, "dataset_type": dataset_type},
     )
 
-    item_count = basket.items.count()
-    request.session["basket_item_count"] = item_count
+    item_count = selection.items.count()
+    request.session["selection_item_count"] = item_count
     request.session.modified = True
 
     return render(
         request,
-        "partial/basket_add_response.html",
+        "partial/selection_add_response.html",
         {
             "item_count": item_count,
             "dataset_name": dataset_name,
@@ -214,11 +214,20 @@ def basket_add_item(request):
     )
 
 
-def _basket_context(basket, *, form=None, errors=None, selected_ids=None):
-    """Context shared by the full basket page and the htmx re-render of the basket content."""
+def selection_widget(request):
+    """Return the current selection count for pages restored from browser cache."""
+    item_count = 0
+    if request.user.is_authenticated:
+        item_count = SelectionItem.objects.filter(selection__user=request.user).count()
+    request.session["selection_item_count"] = item_count
+    return render(request, "partial/selection_widget.html", {"item_count": item_count})
+
+
+def _selection_context(selection, *, form=None, errors=None, selected_ids=None):
+    """Context shared by the full selection page and the htmx re-render of the selection content."""
     existing_projects = get_existing_projects()
     return {
-        "items": basket.items.all() if basket else [],
+        "items": selection.items.all() if selection else [],
         "form": ProjectAssignmentForm(existing_projects=existing_projects) if form is None else form,
         "existing_projects": existing_projects,
         "errors": errors or [],
@@ -226,30 +235,30 @@ def _basket_context(basket, *, form=None, errors=None, selected_ids=None):
     }
 
 
-def _selected_items(request, basket):
-    """Basket items ticked in the form, ignoring ids that don't belong to this basket."""
+def _selected_items(request, selection):
+    """Selection items ticked in the form, ignoring ids that don't belong to this selection."""
     ids = {int(i) for i in request.POST.getlist("selected") if i.isdecimal()}
-    return basket.items.filter(id__in=ids), ids
+    return selection.items.filter(id__in=ids), ids
 
 
-@basket_login_required
-def basket_view(request):
-    """Display the user's basket with all selected datasets."""
+@selection_login_required
+def selection_view(request):
+    """Display the user's selection with all selected datasets."""
 
-    basket = Basket.objects.filter(user=request.user).first()
-    return render(request, "basket/view.html", _basket_context(basket))
+    selection = Selection.objects.filter(user=request.user).first()
+    return render(request, "selection/view.html", _selection_context(selection))
 
 
 @require_http_methods(["POST"])
-@basket_login_required
-def basket_assign_project(request):
-    """Store the chosen project name against the ticked basket items. The project itself is created on processing."""
+@selection_login_required
+def selection_assign_project(request):
+    """Store the chosen project name against the ticked selection items. The project itself is created on processing."""
 
-    basket = Basket.objects.filter(user=request.user).first()
-    if basket is None:
-        return redirect("home:basket_view")
+    selection = Selection.objects.filter(user=request.user).first()
+    if selection is None:
+        return redirect("home:selection_view")
 
-    items, ids = _selected_items(request, basket)
+    items, ids = _selected_items(request, selection)
     form = ProjectAssignmentForm(request.POST, existing_projects=get_existing_projects())
     errors = []
     if not items:
@@ -264,26 +273,28 @@ def basket_assign_project(request):
             errors.extend({"href": href, "message": message} for message in field_errors)
 
     if errors:
-        return render(request, "basket/view.html", _basket_context(basket, form=form, errors=errors, selected_ids=ids))
+        return render(
+            request, "selection/view.html", _selection_context(selection, form=form, errors=errors, selected_ids=ids)
+        )
 
     count = items.update(project_name=form.cleaned_data["project_name"])
     messages.success(
         request,
         f"{count} dataset{pluralize(count)} will be added to project “{form.cleaned_data['project_name']}”.",
     )
-    return redirect("home:basket_view")
+    return redirect("home:selection_view")
 
 
 @require_http_methods(["POST"])
-@basket_login_required
-def basket_process(request):
-    """Process the ticked basket items. Spike: validates the selection but does not yet create projects."""
+@selection_login_required
+def selection_process(request):
+    """Process the ticked selection items. Spike: validates the selection but does not yet create projects."""
 
-    basket = Basket.objects.filter(user=request.user).first()
-    if basket is None:
-        return redirect("home:basket_view")
+    selection = Selection.objects.filter(user=request.user).first()
+    if selection is None:
+        return redirect("home:selection_view")
 
-    items, ids = _selected_items(request, basket)
+    items, ids = _selected_items(request, selection)
     errors = []
     if not items:
         errors.append({"href": "#select-error", "message": "Select at least one dataset"})
@@ -294,7 +305,7 @@ def basket_process(request):
             )
 
     if errors:
-        return render(request, "basket/view.html", _basket_context(basket, errors=errors, selected_ids=ids))
+        return render(request, "selection/view.html", _selection_context(selection, errors=errors, selected_ids=ids))
 
     # TODO: create the projects and link the datasets once the project integration exists.
     names = sorted({item.project_name for item in items})
@@ -303,27 +314,27 @@ def basket_process(request):
         request,
         f"{count} dataset{pluralize(count)} submitted for processing in: {', '.join(names)}.",
     )
-    return redirect("home:basket_view")
+    return redirect("home:selection_view")
 
 
 @require_http_methods(["POST"])
-@basket_login_required
-def basket_remove_item(request, item_id):
-    """HTMX endpoint to remove a dataset from the basket."""
+@selection_login_required
+def selection_remove_item(request, item_id):
+    """HTMX endpoint to remove a dataset from the selection."""
 
     try:
-        item = BasketItem.objects.get(id=item_id, basket__user=request.user)
-    except BasketItem.DoesNotExist:
+        item = SelectionItem.objects.get(id=item_id, selection__user=request.user)
+    except SelectionItem.DoesNotExist:
         return HttpResponseBadRequest("Item not found")
 
-    basket = item.basket
+    selection = item.selection
     item.delete()
 
-    item_count = basket.items.count()
-    request.session["basket_item_count"] = item_count
+    item_count = selection.items.count()
+    request.session["selection_item_count"] = item_count
     request.session.modified = True
 
     if request.headers.get("HX-Request"):
-        return render(request, "partial/basket_items.html", {**_basket_context(basket), "oob": True})
+        return render(request, "partial/selection_items.html", {**_selection_context(selection), "oob": True})
 
-    return redirect("home:basket_view")
+    return redirect("home:selection_view")

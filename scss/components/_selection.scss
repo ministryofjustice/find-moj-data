@@ -1,7 +1,7 @@
 @use "node_modules/govuk-frontend/dist/govuk" as *;
 
-// Basket button styling (matches image design)
-.app-button--basket {
+// Selection button styling (matches image design)
+.app-button--selection {
   background-color: govuk-colour("green");
   color: white;
   padding: 12px 24px;
@@ -47,8 +47,8 @@
   }
 }
 
-// Basket form styling
-.app-basket-form {
+// Selection form styling
+.app-selection-form {
   margin: 0;
   padding: 0;
   display: inline;
@@ -87,7 +87,7 @@
 }
 
 // Placeholder shown in the Project column before a project is chosen
-.app-basket-no-project {
+.app-selection-no-project {
   color: govuk-functional-colour("secondary-text");
 }
 
@@ -96,17 +96,17 @@
   overflow-wrap: anywhere;
 }
 
-// Basket feedback section
-#basket-feedback {
+// Selection feedback section
+#selection-feedback {
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
 
-// Basket indicator in the MOJ primary navigation. The container uses a
+// Selection indicator in the MOJ primary navigation. The container uses a
 // text-align: justify trick, so a second inline-block sibling of
 // .moj-primary-navigation__nav is pushed to the far right (this is how
 // .moj-primary-navigation__search is positioned).
-.app-primary-navigation__basket {
+.app-primary-navigation__selection {
   @include govuk-font($size: 19); // container is font-size: 0
 
   @include govuk-media-query($from: desktop) {

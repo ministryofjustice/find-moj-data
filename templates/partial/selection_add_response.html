@@ -1,9 +1,9 @@
 {# Main feedback to user (where hx-target points) #}
 {# Success is green and announced as an alert; "already selected" is a neutral (blue) information banner #}
 <div class="govuk-notification-banner{% if created %} govuk-notification-banner--success{% endif %}"
-     role="{% if created %}alert{% else %}region{% endif %}" aria-labelledby="basket-add-banner-title">
+     role="{% if created %}alert{% else %}region{% endif %}" aria-labelledby="selection-add-banner-title">
   <div class="govuk-notification-banner__header">
-    <h2 class="govuk-notification-banner__title" id="basket-add-banner-title">
+    <h2 class="govuk-notification-banner__title" id="selection-add-banner-title">
       {% if created %}Success{% else %}Information{% endif %}
     </h2>
   </div>
@@ -18,5 +18,5 @@
   </div>
 </div>
 
-{# Out-of-band update for basket widget (no hx-target needed) #}
-{% include "partial/basket_widget.html" with oob=True %}
+{# Out-of-band update for selection widget (no hx-target needed) #}
+{% include "partial/selection_widget.html" with oob=True %}

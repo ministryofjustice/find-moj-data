@@ -1,0 +1,10 @@
+{# Selection indicator in the primary navigation. The wrapper is always rendered so htmx out-of-band swaps have a target. #}
+{% firstof item_count request.session.selection_item_count as count %}
+  <div id="selection-widget" class="app-primary-navigation__selection" data-refresh-url="{% url 'home:selection_widget' %}"{% if oob %} hx-swap-oob="true"{% endif %}>
+    {% if count %}
+      {% url 'home:selection_view' as selection_url %}
+      <a id="selection-link" class="moj-primary-navigation__link" href="{{ selection_url }}"{% if request.path == selection_url %} aria-current="page"{% endif %}>
+        {{ count }} dataset{{ count|pluralize }} selected
+      </a>
+    {% endif %}
+  </div>

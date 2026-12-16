@@ -239,6 +239,18 @@ function initialiseLink(linkElement) {
   linkElement.dataset.historyBackInitialised = "true";
 }
 
+function refreshSelectionWidgetOnPageShow(event) {
+  const widget = document.querySelector("#selection-widget");
+  if (!widget || !window.htmx) {
+    return;
+  }
+
+  window.htmx.ajax("GET", widget.dataset.refreshUrl, {
+    target: widget,
+    swap: "outerHTML",
+  });
+}
+
 export function initHistoryBackLinks(root = document) {
   const backLinks = root.querySelectorAll(HISTORY_BACK_LINK_SELECTOR);
   backLinks.forEach(initialiseLink);
@@ -246,6 +258,7 @@ export function initHistoryBackLinks(root = document) {
 
 if (typeof document !== "undefined") {
   storeCurrentPageLabel();
+  window.addEventListener("pageshow", refreshSelectionWidgetOnPageShow);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => initHistoryBackLinks());

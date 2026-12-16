@@ -21,7 +21,7 @@
   {# Remove buttons below belong to this form (via the form attribute) so they are never the form's default submit button #}
   <form id="remove-form" method="post">{% csrf_token %}</form>
 
-  <form method="post" action="{% url 'home:basket_assign_project' %}" novalidate>
+  <form method="post" action="{% url 'home:selection_assign_project' %}" novalidate>
     {% csrf_token %}
 
     <div id="select-error" class="govuk-form-group">
@@ -60,17 +60,17 @@
                 {% if item.project_name %}
                   {{ item.project_name }}
                 {% else %}
-                  <em class="app-basket-no-project">No project selected</em>
+                  <em class="app-selection-no-project">No project selected</em>
                 {% endif %}
               </td>
               <td class="govuk-table__cell govuk-table__cell--numeric">
                 <button
                   type="submit"
                   form="remove-form"
-                  formaction="{% url 'home:basket_remove_item' item.id %}"
+                  formaction="{% url 'home:selection_remove_item' item.id %}"
                   class="app-link-button"
-                  hx-post="{% url 'home:basket_remove_item' item.id %}"
-                  hx-target="#basket-content"
+                  hx-post="{% url 'home:selection_remove_item' item.id %}"
+                  hx-target="#selection-content"
                   hx-swap="innerHTML"
                   hx-confirm="Are you sure you want to remove this dataset from your selection?"
                 >
@@ -152,7 +152,7 @@
 
     <div class="govuk-button-group govuk-!-margin-top-8">
       <button type="submit" class="govuk-button" data-module="govuk-button"
-              formaction="{% url 'home:basket_process' %}">
+              formaction="{% url 'home:selection_process' %}">
         Process selection
       </button>
       <a href="{% url 'home:home' %}" class="govuk-link">Continue browsing</a>
@@ -173,5 +173,5 @@
 
 {% if oob %}
   {# Only on htmx responses: the full page already renders the nav widget #}
-  {% include "partial/basket_widget.html" with oob=True item_count=items|length %}
+  {% include "partial/selection_widget.html" with oob=True item_count=items|length %}
 {% endif %}

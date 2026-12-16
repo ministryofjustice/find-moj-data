@@ -17,9 +17,9 @@
       {% if messages %}
         {% for message in messages %}
           <div class="govuk-notification-banner govuk-notification-banner--success" role="alert"
-               aria-labelledby="basket-banner-title" data-module="govuk-notification-banner">
+               aria-labelledby="selection-banner-title" data-module="govuk-notification-banner">
             <div class="govuk-notification-banner__header">
-              <h2 class="govuk-notification-banner__title" id="basket-banner-title">Success</h2>
+              <h2 class="govuk-notification-banner__title" id="selection-banner-title">Success</h2>
             </div>
             <div class="govuk-notification-banner__content">
               <p class="govuk-notification-banner__heading app-overflow-wrap">{{ message }}</p>
@@ -28,8 +28,8 @@
         {% endfor %}
       {% endif %}
 
-      <div id="basket-content" aria-live="polite">
-        {% include "partial/basket_items.html" %}
+      <div id="selection-content" aria-live="polite">
+        {% include "partial/selection_items.html" %}
       </div>
 
     </div>

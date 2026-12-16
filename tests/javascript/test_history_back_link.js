@@ -53,6 +53,7 @@ describe("history back link referrer and click behavior", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
     window.sessionStorage.clear();
+    window.htmx = undefined;
   });
 
   test("uses same-origin referrer to derive a label", () => {
@@ -139,5 +140,33 @@ describe("history back link referrer and click behavior", () => {
     });
 
     expect(shouldUseHistoryBack(document.referrer, 2, "http://localhost")).toBe(true);
+  });
+
+  test("refreshes the selection widget when restoring a page from browser cache", () => {
+    const ajax = jest.fn();
+    window.htmx = { ajax };
+    document.body.innerHTML = '<div id="selection-widget" data-refresh-url="/selection/widget"></div>';
+
+    const event = new Event("pageshow");
+    Object.defineProperty(event, "persisted", { value: true });
+    window.dispatchEvent(event);
+
+    expect(ajax).toHaveBeenCalledWith("GET", "/selection/widget", {
+      target: document.querySelector("#selection-widget"),
+      swap: "outerHTML",
+    });
+  });
+
+  test("refreshes the selection widget on a normal page show", () => {
+    const ajax = jest.fn();
+    window.htmx = { ajax };
+    document.body.innerHTML = '<div id="selection-widget" data-refresh-url="/selection/widget"></div>';
+
+    window.dispatchEvent(new Event("pageshow"));
+
+    expect(ajax).toHaveBeenCalledWith("GET", "/selection/widget", {
+      target: document.querySelector("#selection-widget"),
+      swap: "outerHTML",
+    });
   });
 });

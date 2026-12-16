@@ -265,7 +265,7 @@ if not os.environ.get("AZURE_AUTH_ENABLED", "true") == "false":
 
 else:
     # Local development without Azure: auto-login a dev user so that
-    # authenticated-only features (e.g. the basket) can be used.
+    # authenticated-only features (e.g. the selection) can be used.
     # Never enabled outside DEBUG.
     if DEBUG and not TESTING:
         DEV_USER_EMAIL = "dev@localhost.local"
